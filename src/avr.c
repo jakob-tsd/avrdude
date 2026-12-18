@@ -25,7 +25,6 @@
 #include <unistd.h>
 #include <string.h>
 #include <ctype.h>
-#include <sys/time.h>
 #include <time.h>
 
 #include "avrdude.h"
@@ -569,13 +568,13 @@ error:
 
 // Return us since first call
 uint64_t avr_ustimestamp() {
-  struct timeval tv;
+  struct timespec ts;
 
-  memset(&tv, 0, sizeof tv);
-  if(gettimeofday(&tv, NULL) == 0) {
+  memset(&ts, 0, sizeof ts);
+  if(clock_gettime(CLOCK_MONOTONIC, &ts) == 0) {
     uint64_t now;
 
-    now = tv.tv_sec*1000000ULL + tv.tv_usec;
+    now = ts.tv_sec*1000000ULL + ts.tv_nsec/1000;
     if(!cx->avr_epoch_init) {
       cx->avr_epoch = now;
       cx->avr_epoch_init = 1;
